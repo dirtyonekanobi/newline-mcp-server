@@ -5,7 +5,7 @@ WORKDIR /app
 COPY src/ ./src/
 COPY package*.json ./
 COPY tsconfig.json ./
-COPY jest*.js ./ 
+COPY jest*.js ./
 
 RUN npm ci
 
@@ -16,10 +16,10 @@ FROM node:22.12-alpine AS mcp-server
 WORKDIR /app
 
 RUN addgroup -g 1001 -S mcp && \
-    adduser -S mcp -u 1001 
+    adduser -S mcp -u 1001
 
-COPY --chown=mcp:mcp --from=mcp-builder package*.json ./
-RUN npm ci --only=production && npm cache clean --force
+COPY --chown=mcp:mcp package*.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY --chown=mcp:mcp --from=mcp-builder /app/dist ./dist
 USER mcp
